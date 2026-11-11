@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'menu_utama.dart';
+import 'package:flutter_mobile1/login_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,7 +11,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: "Aplikasi Flutter Pertama",
+      title: "Flutter Menu",
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
@@ -20,7 +20,7 @@ class MyApp extends StatelessWidget {
           foregroundColor: Colors.white,
         ),
       ),
-      home: const MenuUtama(),
+      home: const LoginPage(),
     );
   }
 }
