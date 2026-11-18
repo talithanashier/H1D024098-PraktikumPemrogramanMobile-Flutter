@@ -1,121 +1,245 @@
-Praktikum Pemrograman Mobile, Modul 2: Pengenalan dan Desain Framework Flutter.
+# Praktikum Pemrograman Mobile — Flutter (`H1D024098`)
 
-- Nama: Talitha Maharani Nashier
-- NIM: H1D024098
-- Shift Lama: H
-- Shift Baru; D
+Repository ini berisi hasil praktikum mata kuliah **Pemrograman Mobile** menggunakan framework **Flutter** dan backend **CodeIgniter 4 RESTful API** dalam satu proyek berkelanjutan (`flutter_mobile1`).
 
-## Tentang Proyek
+---
 
-Repositori ini berisi hasil latihan Modul 2, yaitu membuat aplikasi Flutter pertama dan mencoba widget-widget dasar: teks sederhana, susunan `Column` dan `Row`, form input, dan daftar produk dengan `ListView`. Bahasa yang dipakai adalah Dart.
+## Identitas Mahasiswa
 
-Semua latihan digabung dalam satu aplikasi lewat halaman **Menu Utama**. Dari menu itu, tiap latihan dibuka dengan sekali ketuk dan bisa kembali lewat tombol back di AppBar.
+| Keterangan | Data |
+| :--- | :--- |
+| **Nama** | Talitha Maharani Nashier |
+| **NIM** | `H1D024098` |
+| **Shift KRS** | H |
+| **Shift Sekarang** | D |
+| **Mata Kuliah** | Praktikum Pemrograman Mobile |
+| **GitHub** | [talithanashier](https://github.com/talithanashier) |
 
-## Platform
+---
 
-Proyek ini dibuat dengan Flutter sehingga satu codebase Dart bisa dijalankan di banyak platform. Folder platform yang ada di proyek ini:
+## Daftar Modul
 
-| Platform | Folder |
-|---|---|
-| Android | `android/` |
-| iOS | `ios/` |
-| Web | `web/` |
-| Windows | `windows/` |
-| macOS | `macos/` |
-| Linux | `linux/` |
+| Modul | Judul |
+| :--- | :--- |
+| [Modul 2](#modul-2--pengenalan-dan-desain-framework-flutter) | Pengenalan dan Desain Framework Flutter |
+| [Modul 3](#modul-3--routes-side-menu-login-dan-local-storage) | Routes, Side Menu, Login dan Local Storage |
+| [Modul 4](#modul-4--operasi-crud-dengan-restful-api-codeigniter-4) | Operasi CRUD dengan RESTful API CodeIgniter 4 |
 
-## Daftar Latihan
+---
 
-1. **Hello World** (`lib/hello_world.dart`): halaman dengan `AppBar` dan teks "Hello World" di tengah layar.
-2. **Memecah file** (`lib/main.dart`): `MyApp` dipisah dari halaman yang ditampilkan, lalu halaman dipanggil lewat `import` dan properti `home`.
-3. **Column** (`lib/column_widget.dart`): empat teks (Kolom 1 sampai 4) tersusun vertikal dan rata kiri.
-4. **Row** (`lib/row_widget.dart`): empat teks (Row 1 sampai 4) tersusun horizontal.
-5. **Form produk** (`lib/ui/produk_form.dart`): input kode, nama, dan harga produk, ditambah tombol Simpan.
-6. **Detail produk** (`lib/ui/produk_detail.dart`): halaman yang menampilkan data hasil isian form.
-7. **List produk** (`lib/ui/produk_page.dart`): `ListView` berisi tiga `Card` produk (Kulkas, Playstation, Radio).
-8. **Menu utama** (`lib/menu_utama.dart`): tambahan di luar modul. Halaman berisi daftar menu untuk membuka semua latihan di atas, dan menjadi `home` di `main.dart`.
+## Modul 2 — Pengenalan dan Desain Framework Flutter
 
-## Konsep yang Dipelajari
+Pada Modul 2 dipelajari pembuatan tampilan dasar menggunakan `StatelessWidget` dan `StatefulWidget`, tata letak `Column` dan `Row`, form input (`TextField`), pengiriman data antar halaman menggunakan `Navigator.push` + `MaterialPageRoute`, serta menampilkan daftar data menggunakan `ListView` dan `Card`.
 
-**Jenis widget**
+### 1. Widget Dasar (`HelloWorld`, `ColumnWidget`, `RowWidget`)
 
-- `StatelessWidget` untuk tampilan yang tetap, seperti `HelloWorld`, `ColumnWidget`, `RowWidget`, `ProdukDetail`, dan `MenuUtama`.
-- `StatefulWidget` untuk tampilan yang bisa berubah atau menyimpan data, seperti `ProdukForm` dan `ProdukPage`. Strukturnya terdiri dari dua class: widget itu sendiri dan class `State` yang memegang data serta method `build()`.
+- **Hello World** (`lib/hello_world.dart`): Menampilkan teks `"Hello World"` di tengah layar menggunakan `Scaffold`, `AppBar`, dan `Center`.
+- **Column Widget** (`lib/column_widget.dart`): Mengatur tata letak child widget secara vertikal.
+- **Row Widget** (`lib/row_widget.dart`): Mengatur tata letak child widget secara horizontal.
+- **Menu Utama** (`lib/menu_utama.dart`): Halaman launcher untuk membuka masing-masing latihan widget Modul 2.
 
-**Susunan widget**
+| Hello World | Column Widget | Row Widget |
+| :---: | :---: | :---: |
+| ![Hello World](screenshots/modul2/hello-world.png) | ![Column Widget](screenshots/modul2/column.png) | ![Row Widget](screenshots/modul2/row.png) |
 
-Aplikasi dibangun sebagai pohon widget: `MaterialApp` membungkus `Scaffold`, lalu `Scaffold` berisi `AppBar` dan `body`. Widget dengan satu anak memakai parameter `child` (contoh: `Center`, `Card`), sedangkan widget dengan banyak anak memakai `children` (contoh: `Column`, `Row`, `ListView`).
+### 2. Form Produk, Detail Produk & List Data Produk
 
-**Mengambil input dan pindah halaman**
+- **Form Produk** (`lib/ui/produk_form.dart`): Form input `Kode Produk`, `Nama Produk`, dan `Harga` yang mengirimkan data ke halaman detail saat tombol **Simpan** ditekan.
+- **Detail Produk** (`lib/ui/produk_detail.dart`): Menampilkan detail informasi produk (`Kode Produk`, `Nama Produk`, dan `Harga Produk`) yang diterima melalui constructor.
+- **List Data Produk** (`lib/ui/produk_page.dart`): Menampilkan daftar produk dalam `ListView` dengan `Card` dan `ListTile`, tombol `+` di `AppBar` menuju `ProdukForm`, serta aksi klik item menuju `ProdukDetail`.
 
-- `TextEditingController` dipasang di setiap `TextField` supaya teks yang diketik bisa dibaca lewat `.text`.
-- Saat tombol Simpan ditekan, `Navigator.of(context).push(MaterialPageRoute(...))` membuka `ProdukDetail` dan mengirim data form lewat constructor.
-- `ProdukDetail` memakai parameter `required`, jadi data wajib dikirim, lalu ditampilkan dengan string interpolation seperti `$namaProduk`.
-- Di `MenuUtama`, pola `Navigator.push` yang sama dipakai lewat satu method `_menu()` yang dipanggil berulang untuk tiap halaman.
+| Form Produk | Detail Produk | List Data Produk |
+| :---: | :---: | :---: |
+| ![Form Produk](screenshots/modul2/form.png) | ![Detail Produk](screenshots/modul2/detail.png) | ![List Data Produk](screenshots/modul2/list.png) |
 
-**Tema**
+---
 
-`main.dart` memakai Material 3 (`useMaterial3: true`) dengan warna dasar biru. `AppBarTheme` diatur supaya AppBar berwarna biru dengan teks putih, mirip tampilan di modul.
+## Modul 3 — Routes, Side Menu, Login dan Local Storage
 
-## Struktur Folder
+Pada Modul 3 ditambahkan sistem autentikasi login lokal, penyimpanan data pengguna di local storage menggunakan package `shared_preferences`, navigasi multi-halaman, serta menu samping (`Drawer`) di `lib/sidemenu.dart`.
 
+- **Login Page** (`lib/login_page.dart`): Input `username` dan `password` (`admin`/`admin`), menampilkan `AlertDialog`, serta menyimpan username ke `SharedPreferences`.
+- **Home Page** (`lib/home_page.dart`): Membaca kembali `username` dari `SharedPreferences` pada `initState()` dan menampilkannya pada layar utama.
+- **Side Menu** (`lib/sidemenu.dart`): `Drawer` berisi navigasi ke **Home** dan **About**.
+- **About Page** (`lib/about_page.dart`): Halaman informasi aplikasi yang dilengkapi side menu.
+
+```text
+LoginPage ──(admin / admin)──► Dialog "Login Berhasil" ──► HomePage (Baca SharedPreferences)
+   │                                                             │
+   └──(Kredensial Salah)──► Dialog "Login Gagal"                 ├── Drawer ──► AboutPage
+                                                                 └── Drawer ──► Logout (Hapus Prefs) ──► LoginPage
 ```
+
+| Login | Login Gagal | Login Berhasil |
+| :---: | :---: | :---: |
+| ![Login](screenshots/modul3/login.png) | ![Login Gagal](screenshots/modul3/login-gagal.png) | ![Login Berhasil](screenshots/modul3/login-berhasil.png) |
+
+| Home Page | Side Menu | About Page |
+| :---: | :---: | :---: |
+| ![Home Page](screenshots/modul3/home.png) | ![Side Menu](screenshots/modul3/sidemenu.png) | ![About Page](screenshots/modul3/about.png) |
+
+---
+
+## Modul 4 — Operasi CRUD dengan RESTful API CodeIgniter 4
+
+Pada Modul 4 dibangun backend RESTful API menggunakan **CodeIgniter 4** dan database **MySQL** (`toko-api`), sekaligus mengintegrasikan aplikasi **Toko Kita** di Flutter secara penuh menggunakan arsitektur **BLoC**, manajemen sesi **`SharedPreferences`**, penanganan error (`AppException`), serta dialog feedback (`SuccessDialog` & `WarningDialog`).
+
+### 1. Backend RESTful API (`backend/toko-api`)
+
+- **Database (`toko_api`)**: Terdiri dari tabel `member` (`id`, `nama`, `email`, `password`), `member_token` (`id`, `member_id`, `auth_key`), dan `produk` (`id`, `kode_produk`, `nama_produk`, `harga`).
+- **Controller**: `RestfulController` (base JSON response), `RegistrasiController`, `LoginController`, dan `ProdukController`.
+- **Data Awal Produk**:
+  1. `A001` — **Kamera** (`5000000`)
+  2. `A002` — **Kulkas** (`2500000`)
+  3. `A003` — **Mesin Cuci** (`2000000`)
+
+| Endpoint | Method | Parameter / Body | Fungsi |
+| :--- | :---: | :--- | :--- |
+| `/registrasi` | `POST` | `nama`, `email`, `password` | Mendaftarkan member baru dengan `password_hash` |
+| `/login` | `POST` | `email`, `password` | Verifikasi akun & generate auth token di `member_token` |
+| `/produk` | `GET` | — | Mengambil seluruh daftar produk |
+| `/produk` | `POST` | `kode_produk`, `nama_produk`, `harga` | Menambahkan produk baru |
+| `/produk/{id}` | `GET` | — | Menampilkan detail satu produk berdasarkan ID |
+| `/produk/{id}` | `PUT` / `POST` | `kode_produk`, `nama_produk`, `harga` | Mengubah data produk berdasarkan ID |
+| `/produk/{id}/update` | `POST` | `kode_produk`, `nama_produk`, `harga` | Endpoint update data produk |
+| `/produk/{id}` | `DELETE` | — | Menghapus produk berdasarkan ID |
+
+Format respons standar dari `RestfulController::responseHasil()`:
+```json
+{
+  "code": 200,
+  "status": true,
+  "data": ...
+}
+```
+
+### 2. Komponen Teknis Flutter
+
+1. **Dependensi (`pubspec.yaml`)**:
+   - `http: ^1.6.0`: Komunikasi data HTTP (`GET`, `POST`, `PUT`, `DELETE`) dengan header JSON dan Bearer token.
+   - `shared_preferences: ^2.5.6`: Penyimpanan sesi pengguna (`token` dan `userID`) secara lokal.
+2. **Model (`lib/model/`)**:
+   - `login.dart`: Mapping respons login (`code`, `status`, `token`, `userID`, `userEmail`).
+   - `registrasi.dart`: Mapping respons registrasi (`code`, `status`, `data`).
+   - `produk.dart`: Mapping data produk (`id`, `kodeProduk`, `namaProduk`, `hargaProduk`) dengan parsing aman `int.tryParse()`.
+3. **Helpers (`lib/helpers/`)**:
+   - `user_info.dart`: Mengelola token dan sesi user (`setToken`, `getToken`, `setUserID`, `getUserID`, `logout`).
+   - `app_exception.dart`: Custom exception handler untuk status kode HTTP dan kegagalan jaringan.
+   - `api.dart`: HTTP Client wrapper untuk `GET`, `POST`, `PUT`, dan `DELETE` beserta otorisasi token.
+   - `api_url.dart`: Daftar endpoint API terpusat dengan deteksi platform otomatis (`localhost` untuk Web/Desktop, `10.0.2.2` untuk Android Emulator).
+4. **BLoC Layer (`lib/bloc/`)**:
+   - `registrasi_bloc.dart`: Request registrasi ke `POST /registrasi`.
+   - `login_bloc.dart`: Request login ke `POST /login`.
+   - `logout_bloc.dart`: Menghapus sesi lokal saat pengguna logout.
+   - `produk_bloc.dart`: Operasi CRUD produk (`getProduks`, `addProduk`, `updateProduk`, `deleteProduk`).
+5. **UI & Dialog (`lib/ui/`, `lib/widget/`)**:
+   - `login_page.dart` & `registrasi_page.dart`: Form dengan validator input (nama min. 3 karakter, format email, password min. 6 karakter, dan konfirmasi password).
+   - `produk_page.dart`: Daftar produk menggunakan `FutureBuilder` beserta drawer Logout.
+   - `produk_detail.dart`: Informasi detail produk beserta tombol **EDIT** dan **DELETE**.
+   - `produk_form.dart`: Satu form dinamis untuk mode **TAMBAH** dan **UBAH** produk.
+   - `success_dialog.dart` & `warning_dialog.dart`: Pop-up umpan balik **SUKSES** dan **GAGAL**.
+6. **Session Checker (`lib/main.dart`)**:
+   - Mengecek token tersimpan via `UserInfo().getToken()` saat aplikasi dijalankan: langsung ke `ProdukPage` jika sudah login, atau ke `LoginPage` jika belum login.
+
+### 3. Alur Fitur & Dokumentasi Screenshot
+
+#### A. Autentikasi (Login, Registrasi & Side Menu Logout)
+Pengguna dapat membuat akun baru melalui halaman `Registrasi`, lalu masuk lewat halaman `Login`. Jika kredensial valid, token disimpan ke `SharedPreferences` dan pengguna diarahkan ke `List Produk`. Drawer samping menyediakan menu **Logout** untuk mengakhiri sesi.
+
+| Login | Registrasi | Side Menu (Logout) |
+| :---: | :---: | :---: |
+| ![Login](screenshots/modul4/login.png) | ![Registrasi](screenshots/modul4/registrasi.png) | ![Side Menu](screenshots/modul4/sidemenu.png) |
+
+#### B. List Produk & Tambah Produk (Read & Create)
+Halaman `List Produk` memuat seluruh produk dari database MySQL melalui `ProdukBloc.getProduks()`. Menekan ikon **`+`** membuka halaman `Tambah Produk` untuk menambahkan item baru ke server.
+
+| List Produk | Tambah Produk |
+| :---: | :---: |
+| ![List Produk](screenshots/modul4/list.png) | ![Tambah Produk](screenshots/modul4/form-tambah.png) |
+
+#### C. Detail, Ubah & Hapus Produk (Update & Delete)
+Mengetuk salah satu item membuka `Detail Produk`. Tombol **EDIT** membuka form `UBAH PRODUK` dan menampilkan dialog **SUKSES** setelah data diperbarui, sedangkan tombol **DELETE** memunculkan dialog konfirmasi penghapusan data.
+
+| Detail Produk | Ubah Produk |
+| :---: | :---: |
+| ![Detail Produk](screenshots/modul4/detail.png) | ![Ubah Produk](screenshots/modul4/form-ubah.png) |
+
+| Dialog Sukses Ubah Data | Dialog Konfirmasi Hapus |
+| :---: | :---: |
+| ![Sukses Ubah](screenshots/modul4/ubah-sukses.png) | ![Konfirmasi Hapus](screenshots/modul4/hapus.png) |
+
+---
+
+## Struktur Folder Proyek
+
+```text
 flutter_mobile1/
-├── lib/                      kode aplikasi (ditulis sendiri)
-│   ├── main.dart
-│   ├── menu_utama.dart
-│   ├── hello_world.dart
-│   ├── column_widget.dart
-│   ├── row_widget.dart
-│   └── ui/
-│       ├── produk_form.dart
-│       ├── produk_detail.dart
-│       └── produk_page.dart
-├── test/
-│   └── widget_test.dart
-├── android/                  platform Android
-├── ios/                      platform iOS
-├── web/                      platform Web
-├── windows/                  platform Windows
-├── macos/                    platform macOS
-├── linux/                    platform Linux
-├── pubspec.yaml              daftar dependensi dan konfigurasi proyek
-├── pubspec.lock
-└── analysis_options.yaml
+├── lib/
+│   ├── bloc/
+│   │   ├── login_bloc.dart          Request autentikasi login ke API
+│   │   ├── logout_bloc.dart         Penghapusan sesi & token lokal
+│   │   ├── produk_bloc.dart         Operasi CRUD produk ke API
+│   │   └── registrasi_bloc.dart     Request pendaftaran member baru
+│   ├── helpers/
+│   │   ├── api.dart                 HTTP Client (GET, POST, PUT, DELETE)
+│   │   ├── api_url.dart             Daftar endpoint & deteksi host otomatis
+│   │   ├── app_exception.dart       Penanganan exception HTTP & koneksi
+│   │   └── user_info.dart           Penyimpanan token & userID (SharedPreferences)
+│   ├── model/
+│   │   ├── login.dart               Model data Login
+│   │   ├── produk.dart              Model data Produk
+│   │   └── registrasi.dart          Model data Registrasi
+│   ├── ui/
+│   │   ├── login_page.dart          Halaman Login Toko Kita
+│   │   ├── produk_detail.dart       Halaman Detail Produk
+│   │   ├── produk_form.dart         Form Tambah & Ubah Produk
+│   │   ├── produk_page.dart         Halaman List Produk
+│   │   └── registrasi_page.dart     Halaman Registrasi Toko Kita
+│   ├── widget/
+│   │   ├── success_dialog.dart      Dialog notifikasi SUKSES
+│   │   └── warning_dialog.dart      Dialog notifikasi GAGAL
+│   ├── about_page.dart              Halaman About (Modul 3)
+│   ├── column_widget.dart           Latihan Column (Modul 2)
+│   ├── hello_world.dart             Latihan Hello World (Modul 2)
+│   ├── home_page.dart               Halaman Home (Modul 3)
+│   ├── login_page.dart              Halaman Login lokal (Modul 3)
+│   ├── main.dart                    Entry point MyApp "Toko Kita" & cek sesi
+│   ├── menu_utama.dart              Launcher latihan widget (Modul 2)
+│   ├── row_widget.dart              Latihan Row (Modul 2)
+│   └── sidemenu.dart                Drawer navigasi (Modul 3)
+├── backend/
+│   └── toko-api/                    REST API CodeIgniter 4 + MySQL + toko_api.sql
+├── screenshots/
+│   ├── modul2/                      Screenshot hasil Modul 2
+│   ├── modul3/                      Screenshot hasil Modul 3
+│   └── modul4/                      Screenshot hasil Modul 4
+├── materi/                          PDF modul praktikum
+└── pubspec.yaml
 ```
 
-Folder platform (`android/`, `ios/`, `web/`, `windows/`, `macos/`, `linux/`) dibuat otomatis oleh Flutter, sedangkan kode yang ditulis sendiri ada di `lib/`.
+---
 
-## Menjalankan Aplikasi
+## Cara Menjalankan Aplikasi
 
-```bash
-flutter pub get
-flutter run
-```
+1. **Jalankan Server Backend (`toko-api`)**:
+   - Pastikan **Apache** dan **MySQL** berjalan melalui XAMPP Control Panel.
+   - Buat database `toko_api` dan impor file `backend/toko-api/toko_api.sql` melalui phpMyAdmin (`http://localhost/phpmyadmin`).
+   - Pastikan folder `toko-api` berada di `htdocs/toko-api` sehingga dapat diakses pada `http://localhost/toko-api/public`, atau jalankan `php spark serve --port 8080`.
+2. **Pasang Dependensi Flutter**:
+   ```bash
+   flutter pub get
+   ```
+3. **Jalankan Aplikasi**:
+   - Melalui browser Chrome:
+     ```bash
+     flutter run -d chrome
+     ```
+   - Melalui Android Emulator / perangkat fisik:
+     ```bash
+     flutter run
+     ```
 
-Pilih perangkat yang tersedia saat diminta. Bisa juga langsung menentukan targetnya, misalnya:
+## Pengujian & Verifikasi
 
-```bash
-flutter run -d chrome     # Web
-flutter run -d windows    # Windows
-flutter run -d android    # Android (HP atau emulator)
-```
-## Tampilan Aplikasi
-
-### Menu Utama
-<img width="776" height="1597" alt="image" src="https://github.com/user-attachments/assets/83018ac4-56e9-43f1-85df-2ecd861995e3" />
-
-### Hello World
-<img width="776" height="1597" alt="image" src="https://github.com/user-attachments/assets/76c01a48-891a-4364-999d-fed32d419e89" />
-
-### Column dan Row
-<img width="776" height="1597" alt="image" src="https://github.com/user-attachments/assets/e60b3ca5-45e3-4f0f-8813-dd2f9eb53cb1" />
-<img width="776" height="1597" alt="image" src="https://github.com/user-attachments/assets/4ac86ada-0112-4c3c-b06c-4c0c1fb580c2" />
-
-
-### Form dan Detail Produk
-<img width="776" height="1597" alt="image" src="https://github.com/user-attachments/assets/0af3e947-fc28-49e3-a132-4bf4014797ad" />
-<img width="776" height="1597" alt="image" src="https://github.com/user-attachments/assets/91f2992f-5e58-4b32-bf20-d5f2436bac3f" />
-
-### List Produk
-<img width="776" height="1597" alt="image" src="https://github.com/user-attachments/assets/7f520ed4-b40f-4089-81fd-beaa1e3defb0" />
+- `flutter analyze`: **0 error & 0 warning** (kompilasi bersih untuk Web dan Mobile).
+- Pengujian fungsional end-to-end: Alur Registrasi, Login, Tampil List Produk, Tambah Produk, Ubah Produk, Hapus Produk, dan Logout telah diuji langsung terhubung dengan server CodeIgniter 4 dan database MySQL.
