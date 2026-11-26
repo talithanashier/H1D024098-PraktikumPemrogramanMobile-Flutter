@@ -23,7 +23,8 @@ Repository ini berisi hasil praktikum mata kuliah **Pemrograman Mobile** menggun
 | :--- | :--- |
 | [Modul 2](#modul-2--pengenalan-dan-desain-framework-flutter) | Pengenalan dan Desain Framework Flutter |
 | [Modul 3](#modul-3--routes-side-menu-login-dan-local-storage) | Routes, Side Menu, Login dan Local Storage |
-| [Modul 4](#modul-4--operasi-crud-dengan-restful-api-codeigniter-4) | Operasi CRUD dengan RESTful API CodeIgniter 4 |
+| [Modul 4](#modul-4--operasi-crud-dengan-restful-api-codeigniter-4-bagian-1) | Operasi CRUD dengan RESTful API CodeIgniter 4 (Bagian 1) |
+| [Modul 5](#modul-5--crud-flutter-bagian-2-menyambungkan-ke-rest-api) | CRUD Flutter Bagian 2: Menyambungkan ke REST API |
 
 ---
 
@@ -80,9 +81,9 @@ LoginPage ──(admin / admin)──► Dialog "Login Berhasil" ──► HomeP
 
 ---
 
-## Modul 4 — Operasi CRUD dengan RESTful API CodeIgniter 4
+## Modul 4 — Operasi CRUD dengan RESTful API CodeIgniter 4 (Bagian 1)
 
-Pada Modul 4 dibangun backend RESTful API menggunakan **CodeIgniter 4** dan database **MySQL** (`toko-api`), sekaligus mengintegrasikan aplikasi **Toko Kita** di Flutter secara penuh menggunakan arsitektur **BLoC**, manajemen sesi **`SharedPreferences`**, penanganan error (`AppException`), serta dialog feedback (`SuccessDialog` & `WarningDialog`).
+Pada Modul 4 Bagian 1 dibangun backend RESTful API menggunakan **CodeIgniter 4** dan database **MySQL** (`toko-api`), serta pembuatan model dan antarmuka aplikasi **Toko Kita** di Flutter (`Registrasi`, `Login`, `List Produk`, `Tambah Produk`, `Detail Produk`, dan `Ubah Produk`).
 
 ### 1. Backend RESTful API (`backend/toko-api`)
 
@@ -113,60 +114,92 @@ Format respons standar dari `RestfulController::responseHasil()`:
 }
 ```
 
-### 2. Komponen Teknis Flutter
+### 2. Pondasi Model & Antarmuka Flutter
 
-1. **Dependensi (`pubspec.yaml`)**:
-   - `http: ^1.6.0`: Komunikasi data HTTP (`GET`, `POST`, `PUT`, `DELETE`) dengan header JSON dan Bearer token.
-   - `shared_preferences: ^2.5.6`: Penyimpanan sesi pengguna (`token` dan `userID`) secara lokal.
-2. **Model (`lib/model/`)**:
-   - `login.dart`: Mapping respons login (`code`, `status`, `token`, `userID`, `userEmail`).
-   - `registrasi.dart`: Mapping respons registrasi (`code`, `status`, `data`).
-   - `produk.dart`: Mapping data produk (`id`, `kodeProduk`, `namaProduk`, `hargaProduk`) dengan parsing aman `int.tryParse()`.
-3. **Helpers (`lib/helpers/`)**:
-   - `user_info.dart`: Mengelola token dan sesi user (`setToken`, `getToken`, `setUserID`, `getUserID`, `logout`).
-   - `app_exception.dart`: Custom exception handler untuk status kode HTTP dan kegagalan jaringan.
-   - `api.dart`: HTTP Client wrapper untuk `GET`, `POST`, `PUT`, dan `DELETE` beserta otorisasi token.
-   - `api_url.dart`: Daftar endpoint API terpusat dengan deteksi platform otomatis (`localhost` untuk Web/Desktop, `10.0.2.2` untuk Android Emulator).
-4. **BLoC Layer (`lib/bloc/`)**:
-   - `registrasi_bloc.dart`: Request registrasi ke `POST /registrasi`.
-   - `login_bloc.dart`: Request login ke `POST /login`.
-   - `logout_bloc.dart`: Menghapus sesi lokal saat pengguna logout.
-   - `produk_bloc.dart`: Operasi CRUD produk (`getProduks`, `addProduk`, `updateProduk`, `deleteProduk`).
-5. **UI & Dialog (`lib/ui/`, `lib/widget/`)**:
-   - `login_page.dart` & `registrasi_page.dart`: Form dengan validator input (nama min. 3 karakter, format email, password min. 6 karakter, dan konfirmasi password).
-   - `produk_page.dart`: Daftar produk menggunakan `FutureBuilder` beserta drawer Logout.
-   - `produk_detail.dart`: Informasi detail produk beserta tombol **EDIT** dan **DELETE**.
-   - `produk_form.dart`: Satu form dinamis untuk mode **TAMBAH** dan **UBAH** produk.
-   - `success_dialog.dart` & `warning_dialog.dart`: Pop-up umpan balik **SUKSES** dan **GAGAL**.
-6. **Session Checker (`lib/main.dart`)**:
-   - Mengecek token tersimpan via `UserInfo().getToken()` saat aplikasi dijalankan: langsung ke `ProdukPage` jika sudah login, atau ke `LoginPage` jika belum login.
+- **Model (`lib/model/`)**:
+  - `login.dart`: Mapping respons login (`code`, `status`, `token`, `userID`, `userEmail`).
+  - `registrasi.dart`: Mapping respons registrasi (`code`, `status`, `data`).
+  - `produk.dart`: Mapping data produk (`id`, `kodeProduk`, `namaProduk`, `hargaProduk`).
+- **User Interface (`lib/ui/`)**:
+  - `registrasi_page.dart`: Form registrasi (Nama min. 3 karakter, validasi email, Password min. 6 karakter, Konfirmasi Password).
+  - `login_page.dart`: Form login dengan tombol navigasi ke halaman Registrasi.
+  - `produk_page.dart`: Daftar produk (`ListView`) dengan tombol `+` di `AppBar` dan drawer menu **Logout**.
+  - `produk_form.dart`: Satu form dinamis untuk mode **Tambah Produk** dan **UBAH PRODUK**.
+  - `produk_detail.dart`: Tampilan detail produk dengan tombol **EDIT** dan **DELETE** beserta dialog konfirmasi hapus.
 
-### 3. Alur Fitur & Dokumentasi Screenshot
-
-#### A. Autentikasi (Login, Registrasi & Side Menu Logout)
-Pengguna dapat membuat akun baru melalui halaman `Registrasi`, lalu masuk lewat halaman `Login`. Jika kredensial valid, token disimpan ke `SharedPreferences` dan pengguna diarahkan ke `List Produk`. Drawer samping menyediakan menu **Logout** untuk mengakhiri sesi.
+### 3. Dokumentasi Screenshot Modul 4
 
 | Login | Registrasi | Side Menu (Logout) |
 | :---: | :---: | :---: |
 | ![Login](screenshots/modul4/login.png) | ![Registrasi](screenshots/modul4/registrasi.png) | ![Side Menu](screenshots/modul4/sidemenu.png) |
 
-#### B. List Produk & Tambah Produk (Read & Create)
-Halaman `List Produk` memuat seluruh produk dari database MySQL melalui `ProdukBloc.getProduks()`. Menekan ikon **`+`** membuka halaman `Tambah Produk` untuk menambahkan item baru ke server.
+| List Produk | Tambah Produk | Detail Produk |
+| :---: | :---: | :---: |
+| ![List Produk](screenshots/modul4/list.png) | ![Tambah Produk](screenshots/modul4/form-tambah.png) | ![Detail Produk](screenshots/modul4/detail.png) |
 
-| List Produk | Tambah Produk |
+| Ubah Produk | Dialog Sukses Ubah | Dialog Konfirmasi Hapus |
+| :---: | :---: | :---: |
+| ![Ubah Produk](screenshots/modul4/form-ubah.png) | ![Sukses Ubah](screenshots/modul4/ubah-sukses.png) | ![Konfirmasi Hapus](screenshots/modul4/hapus.png) |
+
+---
+
+## Modul 5 — CRUD Flutter Bagian 2: Menyambungkan ke REST API
+
+Pada Modul 5 seluruh tampilan aplikasi **Toko Kita** dihubungkan secara penuh ke REST API `toko-api` (CodeIgniter 4 & MySQL) menggunakan arsitektur **BLoC**, penyimpanan token & sesi lokal via **`SharedPreferences`**, error handling terstruktur (`AppException`), serta dialog feedback (`SuccessDialog` & `WarningDialog`).
+
+### 1. Komponen Teknis Modul 5
+
+1. **Dependensi (`pubspec.yaml`)**:
+   - `http: ^1.6.0`: Komunikasi data HTTP (`GET`, `POST`, `PUT`, `DELETE`) dengan header JSON dan Bearer token.
+   - `shared_preferences: ^2.5.6`: Penyimpanan sesi pengguna (`token` dan `userID`) secara lokal.
+2. **Helpers (`lib/helpers/`)**:
+   - `user_info.dart`: Mengelola token dan sesi user (`setToken`, `getToken`, `setUserID`, `getUserID`, `logout`).
+   - `app_exception.dart`: Custom exception handler (`FetchDataException`, `BadRequestException`, `UnauthorisedException`, `UnprocessableEntityException`, `InvalidInputException`).
+   - `api.dart`: HTTP Client wrapper untuk `GET`, `POST`, `PUT`, dan `DELETE` beserta otorisasi `Bearer <token>`.
+   - `api_url.dart`: Manajemen endpoint API dengan deteksi platform otomatis (`localhost` untuk Web/Desktop, `10.0.2.2` untuk Android Emulator).
+3. **BLoC Layer (`lib/bloc/`)**:
+   - `registrasi_bloc.dart`: Menghubungkan proses pendaftaran akun ke `POST /registrasi`.
+   - `login_bloc.dart`: Menghubungkan proses autentikasi ke `POST /login`.
+   - `logout_bloc.dart`: Menghapus sesi lokal saat pengguna memilih **Logout**.
+   - `produk_bloc.dart`: Operasi CRUD produk (`getProduks`, `addProduk`, `updateProduk`, `deleteProduk`).
+4. **Dialog Feedback (`lib/widget/`)**:
+   - `success_dialog.dart`: Pop-up notifikasi **SUKSES** saat registrasi, simpan, atau ubah data berhasil.
+   - `warning_dialog.dart`: Pop-up notifikasi **GAGAL** saat terjadi kesalahan validasi maupun koneksi server.
+5. **Integrasi & Session Checker (`lib/main.dart`, `lib/ui/`)**:
+   - `main.dart`: Mengecek token via `UserInfo().getToken()` di `initState()` — langsung membuka `ProdukPage` jika token tersimpan, atau `LoginPage` jika belum login.
+   - `registrasi_page.dart` & `login_page.dart`: Menjalankan `RegistrasiBloc` dan `LoginBloc`, menyimpan `token` & `userID` ke `SharedPreferences`, serta menampilkan loading indicator selama request berjalan.
+   - `produk_page.dart`: Memuat daftar produk real-time dari server menggunakan `FutureBuilder<List<Produk>>` dan `ProdukBloc.getProduks()`.
+   - `produk_form.dart` & `produk_detail.dart`: Menyimpan produk baru (`addProduk`), mengubah data (`updateProduk`), dan menghapus data (`deleteProduk`) langsung ke database MySQL.
+
+### 2. Alur Fitur & Dokumentasi Screenshot Modul 5
+
+#### A. Registrasi & Login Akun
+Pengguna mendaftarkan akun baru (`talitha@gmail.com`) hingga muncul dialog **SUKSES**, lalu masuk melalui halaman Login (menampilkan loading spinner saat autentikasi berlangsung) untuk masuk ke `List Produk`.
+
+| Registrasi Sukses | Proses Login | List Produk Awal |
+| :---: | :---: | :---: |
+| ![Registrasi Sukses](screenshots/modul5/registrasi-sukses.png) | ![Login](screenshots/modul5/login.png) | ![List Produk Awal](screenshots/modul5/list-awal.png) |
+
+#### B. Create Data (`Tambah Produk`)
+Menekan tombol **`+`** di AppBar membuka form `Tambah Produk`. Memasukkan data baru (`A004`, `Smart TV`, `75000000`) dan menekan **Simpan** mengirim request `POST /produk`, menampilkan dialog **SUKSES** *"Data berhasil disimpan"*, dan memperbarui `List Produk`.
+
+| Form Tambah Produk | Dialog Simpan Sukses | List Produk Setelah Tambah |
+| :---: | :---: | :---: |
+| ![Tambah Produk](screenshots/modul5/tambah.png) | ![Tambah Sukses](screenshots/modul5/tambah-sukses.png) | ![List Setelah Tambah](screenshots/modul5/list-tambah.png) |
+
+#### C. Update Data (`Ubah Produk`)
+Membuka detail produk `Kamera` lalu menekan **EDIT** akan menampilkan form `UBAH PRODUK`. Mengubah harga menjadi `55000000` dan menekan **UBAH** menyimpan perubahan ke server, menampilkan dialog *"Data berhasil diubah"*, dan langsung memperbarui nilai harga pada `List Produk`.
+
+| Form Ubah Produk | Dialog Ubah Sukses | List Produk Setelah Ubah |
+| :---: | :---: | :---: |
+| ![Ubah Produk](screenshots/modul5/ubah.png) | ![Ubah Sukses](screenshots/modul5/ubah-sukses.png) | ![List Setelah Ubah](screenshots/modul5/list-ubah.png) |
+
+#### D. Delete Data (`Hapus Produk`)
+Pada halaman `Detail Produk` (`A004` Smart TV), menekan **DELETE** memunculkan konfirmasi *"Yakin ingin menghapus data ini?"*. Menekan **Ya** menjalankan `ProdukBloc.deleteProduk()` (`DELETE /produk/{id}`) dan produk langsung terhapus dari `List Produk`.
+
+| Dialog Konfirmasi Hapus | List Produk Setelah Hapus |
 | :---: | :---: |
-| ![List Produk](screenshots/modul4/list.png) | ![Tambah Produk](screenshots/modul4/form-tambah.png) |
-
-#### C. Detail, Ubah & Hapus Produk (Update & Delete)
-Mengetuk salah satu item membuka `Detail Produk`. Tombol **EDIT** membuka form `UBAH PRODUK` dan menampilkan dialog **SUKSES** setelah data diperbarui, sedangkan tombol **DELETE** memunculkan dialog konfirmasi penghapusan data.
-
-| Detail Produk | Ubah Produk |
-| :---: | :---: |
-| ![Detail Produk](screenshots/modul4/detail.png) | ![Ubah Produk](screenshots/modul4/form-ubah.png) |
-
-| Dialog Sukses Ubah Data | Dialog Konfirmasi Hapus |
-| :---: | :---: |
-| ![Sukses Ubah](screenshots/modul4/ubah-sukses.png) | ![Konfirmasi Hapus](screenshots/modul4/hapus.png) |
+| ![Konfirmasi Hapus](screenshots/modul5/hapus.png) | ![List Setelah Hapus](screenshots/modul5/list-hapus.png) |
 
 ---
 
@@ -212,8 +245,10 @@ flutter_mobile1/
 ├── screenshots/
 │   ├── modul2/                      Screenshot hasil Modul 2
 │   ├── modul3/                      Screenshot hasil Modul 3
-│   └── modul4/                      Screenshot hasil Modul 4
-├── materi/                          PDF modul praktikum
+│   ├── modul4/                      Screenshot hasil Modul 4
+│   └── modul5/                      Screenshot hasil Modul 5
+├── test/
+│   └── widget_test.dart             Pengujian widget & model Toko Kita
 └── pubspec.yaml
 ```
 
@@ -241,5 +276,6 @@ flutter_mobile1/
 
 ## Pengujian & Verifikasi
 
-- `flutter analyze`: **0 error & 0 warning** (kompilasi bersih untuk Web dan Mobile).
+- `flutter test`: **6 dari 6 test lulus** (`MyApp` session check, validasi `LoginPage` & `RegistrasiPage`, mode Tambah/Ubah `ProdukForm`, `ProdukDetail` + dialog hapus, serta parsing JSON model `Produk` & `Login`).
+- `flutter analyze --no-fatal-infos`: **0 error & 0 warning**.
 - Pengujian fungsional end-to-end: Alur Registrasi, Login, Tampil List Produk, Tambah Produk, Ubah Produk, Hapus Produk, dan Logout telah diuji langsung terhubung dengan server CodeIgniter 4 dan database MySQL.

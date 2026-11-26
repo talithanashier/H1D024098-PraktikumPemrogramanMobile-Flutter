@@ -30,20 +30,26 @@ class _ProdukFormState extends State<ProdukForm> {
     isUpdate();
   }
 
-  isUpdate() {
+  void isUpdate() {
     if (widget.produk != null) {
-      setState(() {
-        judul = "UBAH PRODUK";
-        tombolSubmit = "UBAH";
-        _kodeProdukTextboxController.text = widget.produk!.kodeProduk!;
-        _namaProdukTextboxController.text = widget.produk!.namaProduk!;
-        _hargaProdukTextboxController.text =
-            widget.produk!.hargaProduk.toString();
-      });
+      judul = "UBAH PRODUK";
+      tombolSubmit = "UBAH";
+      _kodeProdukTextboxController.text = widget.produk!.kodeProduk ?? '';
+      _namaProdukTextboxController.text = widget.produk!.namaProduk ?? '';
+      _hargaProdukTextboxController.text =
+          widget.produk!.hargaProduk?.toString() ?? '';
     } else {
       judul = "Tambah Produk";
       tombolSubmit = "Simpan";
     }
+  }
+
+  @override
+  void dispose() {
+    _kodeProdukTextboxController.dispose();
+    _namaProdukTextboxController.dispose();
+    _hargaProdukTextboxController.dispose();
+    super.dispose();
   }
 
   @override
@@ -127,8 +133,11 @@ class _ProdukFormState extends State<ProdukForm> {
       keyboardType: TextInputType.number,
       controller: _hargaProdukTextboxController,
       validator: (value) {
-        if (value!.isEmpty) {
+        if (value == null || value.isEmpty) {
           return "Harga harus diisi";
+        }
+        if (int.tryParse(value) == null) {
+          return "Harga harus berupa angka";
         }
         return null;
       },
@@ -175,25 +184,31 @@ class _ProdukFormState extends State<ProdukForm> {
     Produk createProduk = Produk(id: null);
     createProduk.kodeProduk = _kodeProdukTextboxController.text;
     createProduk.namaProduk = _namaProdukTextboxController.text;
-    createProduk.hargaProduk = int.parse(_hargaProdukTextboxController.text);
+    createProduk.hargaProduk =
+        int.tryParse(_hargaProdukTextboxController.text) ?? 0;
     ProdukBloc.addProduk(produk: createProduk).then((value) {
+      if (!mounted) return;
       showDialog(
           context: context,
           barrierDismissible: false,
           builder: (BuildContext context) => SuccessDialog(
                 description: "Data berhasil disimpan",
                 okClick: () {
-                  Navigator.of(context).pushReplacement(MaterialPageRoute(
-                      builder: (BuildContext context) => const ProdukPage()));
+                  Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                          builder: (BuildContext context) => const ProdukPage()),
+                      (route) => false);
                 },
               ));
     }, onError: (error) {
+      if (!mounted) return;
       showDialog(
           context: context,
           builder: (BuildContext context) => const WarningDialog(
                 description: "Simpan gagal, silahkan coba lagi",
               ));
     }).whenComplete(() {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });
@@ -207,25 +222,31 @@ class _ProdukFormState extends State<ProdukForm> {
     Produk updateProduk = Produk(id: widget.produk!.id!);
     updateProduk.kodeProduk = _kodeProdukTextboxController.text;
     updateProduk.namaProduk = _namaProdukTextboxController.text;
-    updateProduk.hargaProduk = int.parse(_hargaProdukTextboxController.text);
+    updateProduk.hargaProduk =
+        int.tryParse(_hargaProdukTextboxController.text) ?? 0;
     ProdukBloc.updateProduk(produk: updateProduk).then((value) {
+      if (!mounted) return;
       showDialog(
           context: context,
           barrierDismissible: false,
           builder: (BuildContext context) => SuccessDialog(
                 description: "Data berhasil diubah",
                 okClick: () {
-                  Navigator.of(context).pushReplacement(MaterialPageRoute(
-                      builder: (BuildContext context) => const ProdukPage()));
+                  Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                          builder: (BuildContext context) => const ProdukPage()),
+                      (route) => false);
                 },
               ));
     }, onError: (error) {
+      if (!mounted) return;
       showDialog(
           context: context,
           builder: (BuildContext context) => const WarningDialog(
                 description: "Permintaan ubah data gagal, silahkan coba lagi",
               ));
     }).whenComplete(() {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });

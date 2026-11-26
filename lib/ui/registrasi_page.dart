@@ -19,6 +19,14 @@ class _RegistrasiPageState extends State<RegistrasiPage> {
   final _passwordTextboxController = TextEditingController();
 
   @override
+  void dispose() {
+    _namaTextboxController.dispose();
+    _emailTextboxController.dispose();
+    _passwordTextboxController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -177,16 +185,27 @@ class _RegistrasiPageState extends State<RegistrasiPage> {
             email: _emailTextboxController.text,
             password: _passwordTextboxController.text)
         .then((value) {
-      showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (BuildContext context) => SuccessDialog(
-                description: "Registrasi berhasil, silahkan login",
-                okClick: () {
-                  Navigator.pop(context);
-                },
-              ));
+      if (!mounted) return;
+      if (value.code == 200) {
+        showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (BuildContext context) => SuccessDialog(
+                  description: "Registrasi berhasil, silahkan login",
+                  okClick: () {
+                    Navigator.pop(context);
+                  },
+                ));
+      } else {
+        showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (BuildContext context) => const WarningDialog(
+                  description: "Registrasi gagal, silahkan coba lagi",
+                ));
+      }
     }, onError: (error) {
+      if (!mounted) return;
       showDialog(
           context: context,
           barrierDismissible: false,
@@ -194,6 +213,7 @@ class _RegistrasiPageState extends State<RegistrasiPage> {
                 description: "Registrasi gagal, silahkan coba lagi",
               ));
     }).whenComplete(() {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });

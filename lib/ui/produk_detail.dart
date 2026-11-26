@@ -108,9 +108,13 @@ class _ProdukDetailState extends State<ProdukDetail> {
           onPressed: () {
             Navigator.pop(context);
             ProdukBloc.deleteProduk(id: widget.produk!.id).then((value) {
-              Navigator.of(context).pushReplacement(MaterialPageRoute(
-                  builder: (BuildContext context) => const ProdukPage()));
+              if (!mounted) return;
+              Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                      builder: (BuildContext context) => const ProdukPage()),
+                  (route) => false);
             }, onError: (error) {
+              if (!mounted) return;
               showDialog(
                   context: context,
                   builder: (BuildContext context) => const WarningDialog(

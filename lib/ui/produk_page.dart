@@ -43,6 +43,7 @@ class _ProdukPageState extends State<ProdukPage> {
               trailing: const Icon(Icons.logout),
               onTap: () async {
                 await LogoutBloc.logout().then((value) {
+                  if (!context.mounted) return;
                   Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(

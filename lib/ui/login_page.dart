@@ -20,6 +20,13 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordTextboxController = TextEditingController();
 
   @override
+  void dispose() {
+    _emailTextboxController.dispose();
+    _passwordTextboxController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -139,6 +146,7 @@ class _LoginPageState extends State<LoginPage> {
         Navigator.pushReplacement(context,
             MaterialPageRoute(builder: (context) => const ProdukPage()));
       } else {
+        if (!mounted) return;
         showDialog(
             context: context,
             barrierDismissible: false,
@@ -147,6 +155,7 @@ class _LoginPageState extends State<LoginPage> {
                 ));
       }
     }, onError: (error) {
+      if (!mounted) return;
       showDialog(
           context: context,
           barrierDismissible: false,
@@ -154,6 +163,7 @@ class _LoginPageState extends State<LoginPage> {
                 description: "Login gagal: $error",
               ));
     }).whenComplete(() {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });
