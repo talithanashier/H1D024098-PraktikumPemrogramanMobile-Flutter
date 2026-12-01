@@ -12,8 +12,6 @@ Repository ini berisi hasil praktikum mata kuliah **Pemrograman Mobile** menggun
 | **NIM** | `H1D024098` |
 | **Shift KRS** | H |
 | **Shift Sekarang** | D |
-| **Mata Kuliah** | Praktikum Pemrograman Mobile |
-| **GitHub** | [talithanashier](https://github.com/talithanashier) |
 
 ---
 
